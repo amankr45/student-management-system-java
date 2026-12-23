@@ -82,7 +82,6 @@ public class Application {
                             break;
                         }else{
                             System.out.println("Student Found");
-                            manager.findStudentById(Id);
                         }
 
                         boolean updateMenu = true;
