@@ -101,7 +101,7 @@ v4/
 │   │   │               └── StudentManagementSystemApplication.java
 │   │   │
 │   │   └── resources
-│   │       └── database.properties
+│   │       └── database.properties.example
 │   │
 │   └── test
 │
@@ -163,22 +163,30 @@ Create the database and required `students` table.
 
 ## 2. Configure database connection
 
-`src/main/resources/database.properties` resolves connection settings from environment variables:
+Set the database environment variables before running the application (recommended):
+
+```bash
+export DB_URL=jdbc:postgresql://localhost:5434/student_management_system
+export DB_USERNAME=your_username
+export DB_PASSWORD=your_password
+```
+
+Alternatively, copy the example template to create a local `database.properties` file (ignored by Git):
+
+```bash
+cp src/main/resources/database.properties.example src/main/resources/database.properties
+```
+
+Then update `src/main/resources/database.properties` with your local credentials:
 
 ```properties
 db.driver=org.postgresql.Driver
-db.url=${DB_URL:jdbc:postgresql://localhost:5434/student_management_system}
-db.username=${DB_USERNAME}
-db.password=${DB_PASSWORD}
+db.url=jdbc:postgresql://localhost:5434/student_management_system
+db.username=your_username
+db.password=your_password
 ```
 
-Set your credentials via environment variables before running (do not commit plaintext passwords):
-
-```bash
-export DB_URL="jdbc:postgresql://localhost:5434/student_management_system"
-export DB_USERNAME="your_username"
-export DB_PASSWORD="your_password"
-```
+Environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) take precedence over values in `database.properties`.
 
 ## 3. Format and verify the project
 
