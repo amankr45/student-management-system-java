@@ -163,25 +163,28 @@ Create the database and required `students` table.
 
 ## 2. Configure database connection
 
-Update the values in:
-
-```text
-src/main/resources/database.properties
-```
-
-Example:
+`src/main/resources/database.properties` resolves connection settings from environment variables:
 
 ```properties
 db.driver=org.postgresql.Driver
-db.url=jdbc:postgresql://localhost:5434/student_management_system
-db.username=your_username
-db.password=your_password
+db.url=${DB_URL:jdbc:postgresql://localhost:5434/student_management_system}
+db.username=${DB_USERNAME}
+db.password=${DB_PASSWORD}
 ```
 
-## 3. Build the project
+Set your credentials via environment variables before running (do not commit plaintext passwords):
 
 ```bash
-mvn clean compile
+export DB_URL="jdbc:postgresql://localhost:5434/student_management_system"
+export DB_USERNAME="your_username"
+export DB_PASSWORD="your_password"
+```
+
+## 3. Format and verify the project
+
+```bash
+mvn spotless:apply
+mvn verify
 ```
 
 ## 4. Run the application

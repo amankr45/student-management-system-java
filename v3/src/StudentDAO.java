@@ -9,7 +9,7 @@ public class StudentDAO {
 
     public void addStudent(Student student) {
         String sql = """
-                INSERT INTO students 
+                INSERT INTO students
                 (student_id,first_name,last_name,age,course_name)
                 VALUES(?, ?, ?, ?, ?);
                 """;
@@ -92,7 +92,7 @@ public class StudentDAO {
 
     public void updateStudent(Student student){
         String sql = """
-                UPDATE students 
+                UPDATE students
                 SET first_name = ?,
                 last_name = ?,
                 age = ?,

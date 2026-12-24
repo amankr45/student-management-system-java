@@ -11,9 +11,8 @@ import com.aman.studentmanagementsystem.exception.InvalidStudentException;
 import com.aman.studentmanagementsystem.exception.StudentNotFoundException;
 import com.aman.studentmanagementsystem.model.Student;
 import com.aman.studentmanagementsystem.service.StudentService;
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-
 import java.util.List;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 public class StudentManagementSystemApplication {
 
@@ -40,7 +39,6 @@ public class StudentManagementSystemApplication {
             try {
 
                 switch (choice) {
-
                     case 1 -> {
                         Student student = reader.readStudent();
 
@@ -118,9 +116,9 @@ public class StudentManagementSystemApplication {
                     default -> printer.printFailure(ErrorMessages.INVALID_CHOICE);
                 }
 
-            } catch (InvalidStudentException |
-                     DuplicateStudentException |
-                     StudentNotFoundException e) {
+            } catch (InvalidStudentException
+                    | DuplicateStudentException
+                    | StudentNotFoundException e) {
 
                 printer.printFailure(e.getMessage());
 
