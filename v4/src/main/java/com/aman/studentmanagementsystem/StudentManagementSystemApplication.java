@@ -43,7 +43,6 @@ public final class StudentManagementSystemApplication {
                 switch (choice) {
                     case 1 -> {
                         Student student = reader.readStudent();
-
                         int affectedRows = studentService.saveStudent(student);
 
                         if (affectedRows == 1) {
@@ -72,7 +71,6 @@ public final class StudentManagementSystemApplication {
 
                     case 4 -> {
                         Student student = reader.readStudent();
-
                         int affectedRows = studentService.updateStudent(student);
 
                         if (affectedRows == 1) {

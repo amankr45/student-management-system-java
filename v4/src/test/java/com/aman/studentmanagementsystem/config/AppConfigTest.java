@@ -116,9 +116,12 @@ class AppConfigTest {
                             new MapPropertySource(
                                     "test",
                                     Map.of(
-                                            "db.url", "jdbc:postgresql://localhost:5434/context_db",
-                                            "db.username", "ctx_user",
-                                            "db.password", "ctx_secret")));
+                                            "db.url",
+                                            "jdbc:postgresql://localhost:5434/context_db",
+                                            "db.username",
+                                            "ctx_user",
+                                            "db.password",
+                                            "ctx_secret")));
             context.register(AppConfig.class);
             context.refresh();
 

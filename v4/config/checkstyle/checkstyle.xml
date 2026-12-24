@@ -9,19 +9,22 @@
     <property name="fileExtensions" value="java"/>
 
     <module name="NewlineAtEndOfFile"/>
-    <module name="FileTabCharacter"/>
+
+    <module name="FileTabCharacter">
+        <property name="eachLine" value="true"/>
+    </module>
+
     <module name="LineLength">
         <property name="max" value="120"/>
         <property name="ignorePattern" value="^package.*|^import.*|a href|href|http://|https://|ftp://"/>
     </module>
 
     <module name="TreeWalker">
-        <!-- Imports -->
+        <module name="OuterTypeFilename"/>
         <module name="AvoidStarImport"/>
         <module name="RedundantImport"/>
         <module name="UnusedImports"/>
 
-        <!-- Naming -->
         <module name="PackageName"/>
         <module name="TypeName"/>
         <module name="MethodName"/>
@@ -30,28 +33,28 @@
         <module name="LocalVariableName"/>
         <module name="ConstantName"/>
 
-        <!-- Blocks & Braces -->
-        <module name="EmptyBlock"/>
+        <module name="ModifierOrder"/>
+        <module name="RedundantModifier"/>
+
+        <module name="NeedBraces"/>
         <module name="LeftCurly"/>
         <module name="RightCurly"/>
-        <module name="NeedBraces"/>
-
-        <!-- Coding hygiene -->
+        <module name="EmptyBlock">
+            <property name="option" value="TEXT"/>
+        </module>
         <module name="EmptyStatement"/>
+
         <module name="EqualsHashCode"/>
+        <module name="MissingSwitchDefault"/>
+        <module name="FallThrough"/>
+        <module name="MultipleVariableDeclarations"/>
+        <module name="HideUtilityClassConstructor"/>
         <module name="SimplifyBooleanExpression"/>
         <module name="SimplifyBooleanReturn"/>
         <module name="OneStatementPerLine"/>
-        <module name="MultipleVariableDeclarations"/>
-        <module name="MissingSwitchDefault"/>
-        <module name="FallThrough"/>
         <module name="UpperEll"/>
-        <module name="ModifierOrder"/>
-        <module name="RedundantModifier"/>
-        <module name="HideUtilityClassConstructor"/>
+        <module name="ArrayTypeStyle"/>
 
-        <!-- Whitespace -->
-        <module name="GenericWhitespace"/>
         <module name="WhitespaceAround">
             <property name="allowEmptyConstructors" value="true"/>
             <property name="allowEmptyMethods" value="true"/>
@@ -59,7 +62,11 @@
             <property name="allowEmptyLoops" value="true"/>
             <property name="allowEmptyLambdas" value="true"/>
         </module>
-        <module name="NoWhitespaceBefore"/>
         <module name="WhitespaceAfter"/>
+        <module name="NoWhitespaceBefore"/>
+        <module name="GenericWhitespace"/>
+        <module name="EmptyLineSeparator">
+            <property name="allowNoEmptyLineBetweenFields" value="true"/>
+        </module>
     </module>
 </module>

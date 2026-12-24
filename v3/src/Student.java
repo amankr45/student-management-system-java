@@ -36,22 +36,6 @@ public class Student {
         return courseName;
     }
 
-    public void setFirstName(String firstName){
-        this.firstName = firstName;
-    }
-
-    public void setLastName(String lastName){
-        this.lastName = lastName;
-    }
-
-    public void setStudentAge(int studentAge){
-        this.studentAge = studentAge;
-    }
-
-    public void setCourseName(String courseName){
-        this.courseName = courseName;
-    }
-
     @Override
     public String toString(){
         return "Student ID : " + studentID + "\n" +
