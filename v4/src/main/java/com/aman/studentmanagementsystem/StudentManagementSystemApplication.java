@@ -41,12 +41,6 @@ public class StudentManagementSystemApplication {
                 switch (choice) {
                     case 1 -> {
                         Student student = reader.readStudent();
-
-                        if (student == null) {
-                            printer.printFailure(ErrorMessages.INVALID_INPUT);
-                            break;
-                        }
-
                         int affectedRows = studentService.saveStudent(student);
 
                         if (affectedRows == 1) {
@@ -75,12 +69,6 @@ public class StudentManagementSystemApplication {
 
                     case 4 -> {
                         Student student = reader.readStudent();
-
-                        if (student == null) {
-                            printer.printFailure(ErrorMessages.INVALID_INPUT);
-                            break;
-                        }
-
                         int affectedRows = studentService.updateStudent(student);
 
                         if (affectedRows == 1) {
