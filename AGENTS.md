@@ -2,9 +2,14 @@
 
 This repository contains the **Student Management System** across four versions (`v1`–`v4`), with `v4` managed as a Maven module built on Java 21.
 
+- **Java version**: JDK 21 (configured via `maven.compiler.release` in `v4/pom.xml`).
+- **Build tool**: Maven (`mvn`) or the repository root Maven Wrapper (`./mvnw`).
+
+Run the following checks from the repository root before opening or updating a pull request. Every command mirrors `.github/workflows/guardrails.yml` and `.github/workflows/ci.yml`:
+
 ## Local Setup & Guardrails
 
-### 1. Pre-commit Hooks
+### 1. Pre-commit Hooks (File Hygiene, `gitleaks`, and `*.jar` Rejection)
 
 Install `pre-commit` once and enable the local Git hooks before committing changes:
 
@@ -24,7 +29,23 @@ Configured hooks enforce:
 - Secret scanning via `gitleaks`.
 - Rejection of staged `*.jar` binaries (`forbid-jar-files`).
 
-### 2. Code Formatting & Verification (`v4`)
+### 2. Secret Scanning (`gitleaks`)
+
+Run `gitleaks` directly against staged or working-tree changes:
+
+```bash
+gitleaks protect --staged --verbose --redact
+```
+
+### 3. Tracked JAR Binary Check
+
+Verify that Git tracks no `*.jar` binaries:
+
+```bash
+test -z "$(git ls-files '*.jar')"
+```
+
+### 4. Code Formatting & Maven Quality Verification (Spotless, Checkstyle, SpotBugs, Surefire)
 
 Apply Java formatting with Spotless (Google Java Format AOSP 4-space style):
 
@@ -32,10 +53,16 @@ Apply Java formatting with Spotless (Google Java Format AOSP 4-space style):
 ./mvnw spotless:apply
 ```
 
-Run compilation, unit tests, Spotless formatting checks, and strict Checkstyle checks (zero warnings ignored):
+Run full verification (compilation, unit tests, Spotless formatting check, strict Checkstyle, and SpotBugs):
 
 ```bash
-./mvnw -B test-compile verify
+mvn -B verify
+```
+
+Or using the Maven Wrapper (matching `.github/workflows/ci.yml`):
+
+```bash
+./mvnw -B verify
 ```
 
 Both commands can also be run with a local `mvn` installation from the repository root or from the `v4/` directory.
@@ -79,3 +106,8 @@ export DB_PASSWORD="your_postgres_password"
 - Do **not** commit `*.jar` archives to Git (ignored via `.gitignore` and blocked by `forbid-jar-files`).
 - `v4` resolves the PostgreSQL JDBC driver automatically via Maven (`v4/pom.xml`).
 - For `v3`, download the PostgreSQL JDBC driver externally into `v3/lib/` as documented in `v3/lib/README.md`.
+
+## Project Scope
+
+- The root aggregator `pom.xml` defines shared plugin versions in `<pluginManagement>` and builds the active Maven module in `v4/`.
+- Directories `v1/`, `v2/`, and `v3/` are legacy non-Maven versions and are outside the Maven build, though they are covered by pre-commit hooks, `gitleaks`, and the tracked-JAR check.

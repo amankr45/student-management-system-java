@@ -6,7 +6,7 @@ import com.aman.studentmanagementsystem.model.Student;
 import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
@@ -65,7 +65,7 @@ public class StudentDAO {
             WHERE student_id = ?
             """;
 
-    private final JdbcTemplate jdbcTemplate;
+    private final JdbcOperations jdbcTemplate;
 
     private final RowMapper<Student> studentRowMapper =
             (rs, rowNum) -> {
@@ -80,7 +80,7 @@ public class StudentDAO {
                 return student;
             };
 
-    public StudentDAO(JdbcTemplate jdbcTemplate) {
+    public StudentDAO(JdbcOperations jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 

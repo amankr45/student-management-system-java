@@ -11,7 +11,7 @@ public class StudentService {
 
     private final StudentDAO studentDAO;
 
-    public StudentService(StudentDAO studentDAO) {
+    StudentService(StudentDAO studentDAO) {
         this.studentDAO = studentDAO;
     }
 

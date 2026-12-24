@@ -1,13 +1,14 @@
 package com.aman.studentmanagementsystem.console;
 
 import com.aman.studentmanagementsystem.model.Student;
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 import org.springframework.stereotype.Component;
 
 @Component
 public class StudentInputReader {
 
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
 
     public int readChoice() {
         System.out.print("Enter Choice : ");

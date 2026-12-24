@@ -14,12 +14,14 @@ import com.aman.studentmanagementsystem.service.StudentService;
 import java.util.List;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
-public class StudentManagementSystemApplication {
+public final class StudentManagementSystemApplication {
+
+    private StudentManagementSystemApplication() {}
 
     public static void main(String[] args) {
 
         try (AnnotationConfigApplicationContext context =
-                     new AnnotationConfigApplicationContext(AppConfig.class)) {
+                new AnnotationConfigApplicationContext(AppConfig.class)) {
 
             context.registerShutdownHook();
 
@@ -41,15 +43,8 @@ public class StudentManagementSystemApplication {
                 try {
 
                     switch (choice) {
-
                         case 1 -> {
                             Student student = reader.readStudent();
-
-                            if (student == null) {
-                                printer.printFailure(ErrorMessages.INVALID_INPUT);
-                                break;
-                            }
-
                             int affectedRows = studentService.saveStudent(student);
 
                             if (affectedRows == 1) {
@@ -78,12 +73,6 @@ public class StudentManagementSystemApplication {
 
                         case 4 -> {
                             Student student = reader.readStudent();
-
-                            if (student == null) {
-                                printer.printFailure(ErrorMessages.INVALID_INPUT);
-                                break;
-                            }
-
                             int affectedRows = studentService.updateStudent(student);
 
                             if (affectedRows == 1) {
@@ -118,9 +107,9 @@ public class StudentManagementSystemApplication {
                         default -> printer.printFailure(ErrorMessages.INVALID_CHOICE);
                     }
 
-                } catch (InvalidStudentException |
-                         DuplicateStudentException |
-                         StudentNotFoundException e) {
+                } catch (InvalidStudentException
+                        | DuplicateStudentException
+                        | StudentNotFoundException e) {
 
                     printer.printFailure(e.getMessage());
 
