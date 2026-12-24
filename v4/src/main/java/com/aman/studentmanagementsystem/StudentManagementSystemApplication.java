@@ -11,9 +11,8 @@ import com.aman.studentmanagementsystem.exception.InvalidStudentException;
 import com.aman.studentmanagementsystem.exception.StudentNotFoundException;
 import com.aman.studentmanagementsystem.model.Student;
 import com.aman.studentmanagementsystem.service.StudentService;
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-
 import java.util.List;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 public class StudentManagementSystemApplication {
 

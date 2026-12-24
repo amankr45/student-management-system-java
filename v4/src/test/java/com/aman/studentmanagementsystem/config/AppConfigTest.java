@@ -37,6 +37,14 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+
 class AppConfigTest {
 
     private static final String TEST_URL_PREFIX = "jdbc:tracking-hikari-test://";
@@ -199,10 +207,10 @@ class AppConfigTest {
     @Test
     void dataSourceUsesDefaultDriverAndUrlWhenOnlyCredentialsProvided() {
         StandardEnvironment environment = environmentWith(Map.of());
-        Map<String, String> env = Map.of(
-                "DB_USERNAME", "env_user",
-                "DB_PASSWORD", "env_secret"
-        );
+        Map<String, String> env =
+                Map.of(
+                        "DB_USERNAME", "env_user",
+                        "DB_PASSWORD", "env_secret");
 
         AppConfig config = new AppConfig(environment, env::get);
         HikariConfig hikariConfig = config.buildHikariConfig();
@@ -230,10 +238,10 @@ class AppConfigTest {
     @Test
     void dataSourceThrowsWhenPasswordMissingOrBlank() {
         StandardEnvironment environment = environmentWith(Map.of("db.password", "   "));
-        Map<String, String> env = Map.of(
-                "DB_USERNAME", "env_user",
-                "DB_PASSWORD", " "
-        );
+        Map<String, String> env =
+                Map.of(
+                        "DB_USERNAME", "env_user",
+                        "DB_PASSWORD", " ");
 
         AppConfig config = new AppConfig(environment, env::get);
 
@@ -264,8 +272,12 @@ class AppConfigTest {
 
     private static StandardEnvironment environmentWith(Map<String, Object> properties) {
         StandardEnvironment environment = new StandardEnvironment();
-        environment.getPropertySources().remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
-        environment.getPropertySources().remove(StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME);
+        environment
+                .getPropertySources()
+                .remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
+        environment
+                .getPropertySources()
+                .remove(StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME);
         if (!properties.isEmpty()) {
             environment.getPropertySources().addFirst(new MapPropertySource("test", properties));
         }

@@ -10,9 +10,6 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import javax.sql.DataSource;
-import java.util.function.Function;
-
 @Configuration
 @ComponentScan("com.aman.studentmanagementsystem")
 @PropertySource(value = "classpath:database.properties", ignoreResourceNotFound = true)
@@ -85,8 +82,9 @@ public class AppConfig {
         if (value == null || value.isBlank()) {
             throw new IllegalStateException(
                     "Missing required database configuration: set environment variable "
-                            + envKey + " or property " + propertyKey
-            );
+                            + envKey
+                            + " or property "
+                            + propertyKey);
         }
         return value;
     }

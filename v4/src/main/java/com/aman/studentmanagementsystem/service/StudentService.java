@@ -3,9 +3,8 @@ package com.aman.studentmanagementsystem.service;
 import com.aman.studentmanagementsystem.dao.StudentDAO;
 import com.aman.studentmanagementsystem.exception.InvalidStudentException;
 import com.aman.studentmanagementsystem.model.Student;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+import org.springframework.stereotype.Service;
 
 @Service
 public class StudentService {
@@ -41,41 +40,27 @@ public class StudentService {
     private void validateStudent(Student student) {
 
         if (student.getStudentId() <= 0) {
-            throw new InvalidStudentException(
-                    "Student ID must be greater than zero."
-            );
+            throw new InvalidStudentException("Student ID must be greater than zero.");
         }
 
-        if (student.getFirstName() == null ||
-                student.getFirstName().trim().isEmpty()) {
+        if (student.getFirstName() == null || student.getFirstName().trim().isEmpty()) {
 
-            throw new InvalidStudentException(
-                    "First Name cannot be empty."
-            );
+            throw new InvalidStudentException("First Name cannot be empty.");
         }
 
-        if (student.getLastName() == null ||
-                student.getLastName().trim().isEmpty()) {
+        if (student.getLastName() == null || student.getLastName().trim().isEmpty()) {
 
-            throw new InvalidStudentException(
-                    "Last Name cannot be empty."
-            );
+            throw new InvalidStudentException("Last Name cannot be empty.");
         }
 
-        if (student.getAge() < 16 ||
-                student.getAge() > 100) {
+        if (student.getAge() < 16 || student.getAge() > 100) {
 
-            throw new InvalidStudentException(
-                    "Age must be between 16 and 100."
-            );
+            throw new InvalidStudentException("Age must be between 16 and 100.");
         }
 
-        if (student.getCourseName() == null ||
-                student.getCourseName().trim().isEmpty()) {
+        if (student.getCourseName() == null || student.getCourseName().trim().isEmpty()) {
 
-            throw new InvalidStudentException(
-                    "Course Name cannot be empty."
-            );
+            throw new InvalidStudentException("Course Name cannot be empty.");
         }
     }
 }

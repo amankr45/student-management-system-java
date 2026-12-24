@@ -188,10 +188,11 @@ db.password=your_password
 
 Environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) take precedence over values in `database.properties`.
 
-## 3. Build the project
+## 3. Format and verify the project
 
 ```bash
-mvn clean compile
+mvn spotless:apply
+mvn verify
 ```
 
 ## 4. Run the application
