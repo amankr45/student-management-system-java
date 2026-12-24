@@ -1,12 +1,14 @@
 package com.aman.studentmanagementsystem.config;
 
 import com.aman.studentmanagementsystem.dao.StudentDAO;
+import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.StandardEnvironment;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import javax.sql.DataSource;
@@ -150,6 +152,124 @@ class AppConfigTest {
         );
 
         assertTrue(hasCauseMessageContaining(exception, "Simulated unreachable database"));
+    }
+
+    @Test
+    void dataSourcePrefersEnvironmentVariablesOverProperties() {
+        StandardEnvironment environment = environmentWith(Map.of(
+                "db.driver", "org.postgresql.Driver",
+                "db.url", TEST_URL_PREFIX + "localhost:5434/from_properties",
+                "db.username", "prop_user",
+                "db.password", "prop_secret"
+        ));
+        Map<String, String> env = Map.of(
+                "DB_DRIVER", TrackingJdbcDriver.class.getName(),
+                "DB_URL", TEST_URL_PREFIX + "db.internal:5432/from_env",
+                "DB_USERNAME", "env_user",
+                "DB_PASSWORD", "env_secret"
+        );
+
+        AppConfig config = new AppConfig(environment, env::get);
+        try (HikariDataSource hikari = assertInstanceOf(HikariDataSource.class, config.dataSource())) {
+            assertEquals(TrackingJdbcDriver.class.getName(), hikari.getDriverClassName());
+            assertEquals(TEST_URL_PREFIX + "db.internal:5432/from_env", hikari.getJdbcUrl());
+            assertEquals("env_user", hikari.getUsername());
+            assertEquals("env_secret", hikari.getPassword());
+        }
+    }
+
+    @Test
+    void dataSourceFallsBackToEnvironmentPropertiesWhenEnvVarsMissing() {
+        StandardEnvironment environment = environmentWith(Map.of(
+                "db.driver", TrackingJdbcDriver.class.getName(),
+                "db.url", TEST_URL_PREFIX + "localhost:5434/prop_db",
+                "db.username", "prop_user",
+                "db.password", "prop_secret"
+        ));
+
+        AppConfig config = new AppConfig(environment, key -> null);
+        try (HikariDataSource hikari = assertInstanceOf(HikariDataSource.class, config.dataSource())) {
+            assertEquals(TrackingJdbcDriver.class.getName(), hikari.getDriverClassName());
+            assertEquals(TEST_URL_PREFIX + "localhost:5434/prop_db", hikari.getJdbcUrl());
+            assertEquals("prop_user", hikari.getUsername());
+            assertEquals("prop_secret", hikari.getPassword());
+        }
+    }
+
+    @Test
+    void dataSourceUsesDefaultDriverAndUrlWhenOnlyCredentialsProvided() {
+        StandardEnvironment environment = environmentWith(Map.of());
+        Map<String, String> env = Map.of(
+                "DB_USERNAME", "env_user",
+                "DB_PASSWORD", "env_secret"
+        );
+
+        AppConfig config = new AppConfig(environment, env::get);
+        HikariConfig hikariConfig = config.buildHikariConfig();
+
+        assertEquals("org.postgresql.Driver", hikariConfig.getDriverClassName());
+        assertEquals("jdbc:postgresql://localhost:5434/student_management_system", hikariConfig.getJdbcUrl());
+        assertEquals("env_user", hikariConfig.getUsername());
+        assertEquals("env_secret", hikariConfig.getPassword());
+        assertEquals(5, hikariConfig.getMaximumPoolSize());
+        assertEquals(1, hikariConfig.getMinimumIdle());
+    }
+
+    @Test
+    void dataSourceThrowsWhenUsernameMissing() {
+        StandardEnvironment environment = environmentWith(Map.of());
+        Map<String, String> env = Map.of("DB_PASSWORD", "env_secret");
+
+        AppConfig config = new AppConfig(environment, env::get);
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, config::dataSource);
+        assertTrue(ex.getMessage().contains("DB_USERNAME"));
+        assertFalse(ex.getMessage().contains("env_secret"));
+    }
+
+    @Test
+    void dataSourceThrowsWhenPasswordMissingOrBlank() {
+        StandardEnvironment environment = environmentWith(Map.of("db.password", "   "));
+        Map<String, String> env = Map.of(
+                "DB_USERNAME", "env_user",
+                "DB_PASSWORD", " "
+        );
+
+        AppConfig config = new AppConfig(environment, env::get);
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, config::dataSource);
+        assertTrue(ex.getMessage().contains("DB_PASSWORD"));
+        assertFalse(ex.getMessage().contains("env_user"));
+    }
+
+    @Test
+    void springContextInitializesWithoutDatabasePropertiesFileOnClasspath() {
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
+            context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test", Map.of(
+                    "db.driver", TrackingJdbcDriver.class.getName(),
+                    "db.url", TEST_URL_PREFIX + "localhost:5434/context_db",
+                    "db.username", "ctx_user",
+                    "db.password", "ctx_secret"
+            )));
+            context.register(AppConfig.class);
+            context.refresh();
+
+            HikariDataSource hikari =
+                    assertInstanceOf(HikariDataSource.class, context.getBean(DataSource.class));
+            assertEquals(TEST_URL_PREFIX + "localhost:5434/context_db", hikari.getJdbcUrl());
+            assertEquals("ctx_user", hikari.getUsername());
+            assertEquals("ctx_secret", hikari.getPassword());
+        }
+    }
+
+    private static StandardEnvironment environmentWith(Map<String, Object> properties) {
+        StandardEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
+        environment.getPropertySources().remove(StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME);
+        if (!properties.isEmpty()) {
+            environment.getPropertySources().addFirst(new MapPropertySource("test", properties));
+        }
+        return environment;
     }
 
     private static Map<String, Object> defaultTestProperties() {
