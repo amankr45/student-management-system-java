@@ -1,9 +1,8 @@
 package com.aman.studentmanagementsystem.console;
 
 import com.aman.studentmanagementsystem.model.Student;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
+import org.springframework.stereotype.Component;
 
 @Component
 public class StudentPrinter {

@@ -1,9 +1,8 @@
 package com.aman.studentmanagementsystem.console;
 
 import com.aman.studentmanagementsystem.model.Student;
-import org.springframework.stereotype.Component;
-
 import java.util.Scanner;
+import org.springframework.stereotype.Component;
 
 @Component
 public class StudentInputReader {
