@@ -1,5 +1,7 @@
 package com.aman.studentmanagementsystem.config;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import java.util.function.Function;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,12 +11,17 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 @Configuration
 @ComponentScan("com.aman.studentmanagementsystem")
 @PropertySource(value = "classpath:database.properties", ignoreResourceNotFound = true)
 public class AppConfig {
+
+    private static final int MAX_POOL_SIZE = 5;
+    private static final int MIN_IDLE = 1;
+    private static final long CONNECTION_TIMEOUT_MS = 10_000L;
+    private static final long IDLE_TIMEOUT_MS = 300_000L;
+    private static final long MAX_LIFETIME_MS = 1_800_000L;
 
     private static final String DEFAULT_DRIVER = "org.postgresql.Driver";
     private static final String DEFAULT_URL =
@@ -33,20 +40,31 @@ public class AppConfig {
         this.envProvider = envProvider;
     }
 
-    @Bean
+    @Bean(destroyMethod = "close")
     public DataSource dataSource() {
+        return new HikariDataSource(buildHikariConfig());
+    }
+
+    HikariConfig buildHikariConfig() {
         String driver = resolveSetting("DB_DRIVER", "db.driver", DEFAULT_DRIVER);
         String url = resolveSetting("DB_URL", "db.url", DEFAULT_URL);
         String username = requireSetting("DB_USERNAME", "db.username");
         String password = requireSetting("DB_PASSWORD", "db.password");
 
-        DriverManagerDataSource dataSource = new DriverManagerDataSource();
-        dataSource.setDriverClassName(driver);
-        dataSource.setUrl(url);
-        dataSource.setUsername(username);
-        dataSource.setPassword(password);
+        HikariConfig config = new HikariConfig();
+        config.setDriverClassName(driver);
+        config.setJdbcUrl(url);
+        config.setUsername(username);
+        config.setPassword(password);
 
-        return dataSource;
+        config.setPoolName("student-management-hikari-pool");
+        config.setMaximumPoolSize(MAX_POOL_SIZE);
+        config.setMinimumIdle(MIN_IDLE);
+        config.setConnectionTimeout(CONNECTION_TIMEOUT_MS);
+        config.setIdleTimeout(IDLE_TIMEOUT_MS);
+        config.setMaxLifetime(MAX_LIFETIME_MS);
+
+        return config;
     }
 
     private String resolveSetting(String envKey, String propertyKey, String defaultValue) {

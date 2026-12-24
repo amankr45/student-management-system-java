@@ -26,6 +26,7 @@
         <spring.version>6.2.12</spring.version>
         <junit.version>5.11.0</junit.version>
         <postgresql.version>42.7.7</postgresql.version>
+        <hikaricp.version>6.3.3</hikaricp.version>
     </properties>
 
     <dependencyManagement>
@@ -61,6 +62,13 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
+        </dependency>
+
+        <!-- HikariCP Connection Pool -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>${hikaricp.version}</version>
         </dependency>
 
         <!-- JUnit -->
