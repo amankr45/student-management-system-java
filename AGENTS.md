@@ -50,7 +50,7 @@ test -z "$(git ls-files '*.jar')"
 Apply Java formatting with Spotless (Google Java Format AOSP 4-space style):
 
 ```bash
-mvn spotless:apply
+./mvnw spotless:apply
 ```
 
 Run full verification (compilation, unit tests, Spotless formatting check, strict Checkstyle, and SpotBugs):
@@ -65,7 +65,27 @@ Or using the Maven Wrapper (matching `.github/workflows/ci.yml`):
 ./mvnw -B verify
 ```
 
-Both commands can be run from the repository root or from the `v4/` directory.
+Both commands can also be run with a local `mvn` installation from the repository root or from the `v4/` directory.
+
+### 3. Legacy Java Versions (`v1`, `v2`, `v3`)
+
+Compile legacy non-Maven source trees into temporary directories with JDK 21 so the working tree stays clean:
+
+```bash
+# v1
+out_dir="$(mktemp -d)" && javac --release 21 -d "$out_dir" v1/src/*.java && rm -rf "$out_dir"
+
+# v2
+out_dir="$(mktemp -d)" && javac --release 21 -d "$out_dir" v2/src/*.java && rm -rf "$out_dir"
+
+# v3 (uses standard java.sql.* at compile time; PostgreSQL JDBC driver is only needed at runtime)
+out_dir="$(mktemp -d)" && javac --release 21 -d "$out_dir" v3/src/*.java && rm -rf "$out_dir"
+```
+
+## Project Scope
+
+- The root aggregator `pom.xml` builds the active Maven module in `v4/` (verified in CI by the `maven-v4` job).
+- Directories `v1/`, `v2/`, and `v3/` are legacy non-Maven versions outside `pom.xml` that are verified in CI by the `legacy-javac` matrix job.
 
 ## Database Environment Variables (`v3` and `v4`)
 
