@@ -50,12 +50,20 @@ public class Student {
 
     @Override
     public String toString() {
-        return "Student{" +
-                "studentId=" + studentId +
-                ", firstName='" + firstName + '\'' +
-                ", lastName='" + lastName + '\'' +
-                ", age=" + age +
-                ", courseName='" + courseName + '\'' +
-                '}';
+        return "Student{"
+                + "studentId="
+                + studentId
+                + ", firstName='"
+                + firstName
+                + '\''
+                + ", lastName='"
+                + lastName
+                + '\''
+                + ", age="
+                + age
+                + ", courseName='"
+                + courseName
+                + '\''
+                + '}';
     }
 }

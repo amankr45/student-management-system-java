@@ -5,7 +5,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class MenuPrinter {
     public void printMenu() {
-        System.out.println("""
+        System.out.println(
+                """
 =========================================
       Student Management System
 =========================================
@@ -18,6 +19,5 @@ public class MenuPrinter {
 6. Exit
 
 """);
-
     }
 }

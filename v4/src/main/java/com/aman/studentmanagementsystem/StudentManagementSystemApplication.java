@@ -11,11 +11,12 @@ import com.aman.studentmanagementsystem.exception.InvalidStudentException;
 import com.aman.studentmanagementsystem.exception.StudentNotFoundException;
 import com.aman.studentmanagementsystem.model.Student;
 import com.aman.studentmanagementsystem.service.StudentService;
+import java.util.List;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
-import java.util.List;
+public final class StudentManagementSystemApplication {
 
-public class StudentManagementSystemApplication {
+    private StudentManagementSystemApplication() {}
 
     public static void main(String[] args) {
 
@@ -40,14 +41,8 @@ public class StudentManagementSystemApplication {
             try {
 
                 switch (choice) {
-
                     case 1 -> {
                         Student student = reader.readStudent();
-
-                        if (student == null) {
-                            printer.printFailure(ErrorMessages.INVALID_INPUT);
-                            break;
-                        }
 
                         int affectedRows = studentService.saveStudent(student);
 
@@ -77,11 +72,6 @@ public class StudentManagementSystemApplication {
 
                     case 4 -> {
                         Student student = reader.readStudent();
-
-                        if (student == null) {
-                            printer.printFailure(ErrorMessages.INVALID_INPUT);
-                            break;
-                        }
 
                         int affectedRows = studentService.updateStudent(student);
 
@@ -118,9 +108,9 @@ public class StudentManagementSystemApplication {
                     default -> printer.printFailure(ErrorMessages.INVALID_CHOICE);
                 }
 
-            } catch (InvalidStudentException |
-                     DuplicateStudentException |
-                     StudentNotFoundException e) {
+            } catch (InvalidStudentException
+                    | DuplicateStudentException
+                    | StudentNotFoundException e) {
 
                 printer.printFailure(e.getMessage());
 
