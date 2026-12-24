@@ -91,9 +91,8 @@ StudentManagementSystem/
 │               └── FileManager.java
 │
 ├── v3/
-│   ├── README.md
 │   ├── lib/
-│   │   └── postgresql-42.7.11.jar
+│   │   └── README.md
 │   └── src/
 │       └── StudentManagementSystem/
 │           └── v3/
@@ -193,13 +192,22 @@ Each version contains its own screenshots and documentation inside its respectiv
 
 # How to Run
 
-Navigate to the required version directory and follow the instructions provided in its `README.md`.
+Navigate to the required version directory and follow the instructions provided in its `README.md` (and see `AGENTS.md` for local pre-commit, formatting, and verification commands).
+
+Set database environment variables before running **V3** or **V4**:
+
+```bash
+export DB_URL="jdbc:postgresql://localhost:5434/student_management_system"
+export DB_USERNAME="your_postgres_username"
+export DB_PASSWORD="your_postgres_password"
+```
 
 For **V4**:
 
 ```bash
-mvn clean compile
-mvn exec:java -Dexec.mainClass=com.aman.studentmanagementsystem.StudentManagementSystemApplication
+mvn spotless:apply
+mvn verify
+mvn -f v4/pom.xml exec:java -Dexec.mainClass=com.aman.studentmanagementsystem.StudentManagementSystemApplication
 ```
 
 ---

@@ -1,5 +1,7 @@
 package com.aman.studentmanagementsystem.config;
 
+import java.util.function.Function;
+import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -8,9 +10,6 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
-
-import javax.sql.DataSource;
-import java.util.function.Function;
 
 @Configuration
 @ComponentScan("com.aman.studentmanagementsystem")
@@ -67,8 +66,9 @@ public class AppConfig {
         if (value == null || value.isBlank()) {
             throw new IllegalStateException(
                     "Missing required database configuration: set environment variable "
-                            + envKey + " or property " + propertyKey
-            );
+                            + envKey
+                            + " or property "
+                            + propertyKey);
         }
         return value;
     }
@@ -77,5 +77,4 @@ public class AppConfig {
     public JdbcTemplate jdbcTemplate(DataSource dataSource) {
         return new JdbcTemplate(dataSource);
     }
-
 }

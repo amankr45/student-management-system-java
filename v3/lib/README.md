@@ -135,23 +135,46 @@ All database interactions are performed using **PreparedStatement** to improve s
 
 Create a database and the required `students` table.
 
-## 2. Update database credentials
+## 2. Download the PostgreSQL JDBC driver
 
-Modify the database configuration inside the project with your PostgreSQL credentials.
-
-## 3. Compile the project
+Do **not** commit `*.jar` files to Git. Download the PostgreSQL JDBC driver JAR externally (for example, version `42.7.7` from [Maven Central](https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar) or the [PostgreSQL JDBC downloads page](https://jdbc.postgresql.org/download/)) and place it in `v3/lib/`:
 
 ```bash
-javac *.java
+curl -L -o v3/lib/postgresql-42.7.7.jar \
+  https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar
 ```
 
-## 4. Run the application
+(`*.jar` files are ignored by `.gitignore`.)
+
+## 3. Set database environment variables
+
+`DatabaseConnection` reads credentials from environment variables instead of hardcoded values:
 
 ```bash
-java Application
+export DB_URL="jdbc:postgresql://localhost:5434/student_management_system"
+export DB_USERNAME="your_postgres_username"
+export DB_PASSWORD="your_postgres_password"
 ```
 
-Or open the project in IntelliJ IDEA and run the `Application` class.
+(`DB_URL` is optional and defaults to `jdbc:postgresql://localhost:5434/student_management_system`.)
+
+## 4. Compile the project
+
+From the `v3` directory:
+
+```bash
+javac -d out src/*.java
+```
+
+## 5. Run the application
+
+Include the downloaded PostgreSQL JDBC JAR on the classpath (use `;` instead of `:` on Windows):
+
+```bash
+java -cp "out:lib/postgresql-42.7.7.jar" StudentManagementSystem.v3.Application
+```
+
+Or open the project in IntelliJ IDEA, add the downloaded JAR as a library, configure the environment variables in your Run Configuration, and run the `Application` class.
 
 ---
 
