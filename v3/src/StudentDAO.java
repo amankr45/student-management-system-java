@@ -46,13 +46,7 @@ public class StudentDAO {
 
             ResultSet resultSet = preparedStatement.executeQuery();
             if(resultSet.next()){
-                int studentId =  resultSet.getInt("student_id");
-                String firstName = resultSet.getString("first_name");
-                String lastName = resultSet.getString("last_name");
-                int age = resultSet.getInt("age");
-                String courseName = resultSet.getString("course_name");
-
-                return new Student(studentId,firstName,lastName,age,courseName);
+                return mapRow(resultSet);
             }
         }catch(SQLException e){
             System.out.println(e.getMessage());
@@ -64,30 +58,7 @@ public class StudentDAO {
         String sql = """
                 SELECT * FROM students;
                 """;
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)
-        ){
-            ResultSet resultSet = preparedStatement.executeQuery();
-            boolean found = false;
-            while(resultSet.next()){
-                found = true;
-                int studentId = resultSet.getInt("student_id");
-                String firstName = resultSet.getString("first_name");
-                String lastName = resultSet.getString("last_name");
-                int age = resultSet.getInt("age");
-                String courseName = resultSet.getString("course_name");
-
-                Student student = new Student(studentId,firstName,lastName,age,courseName);
-                System.out.println(student);
-                System.out.println("-------------------------------");
-            }
-
-            if(!found){
-                System.out.println("No Students Found");
-            }
-        }catch (SQLException e){
-            System.out.println(e.getMessage());
-        }
+        queryAndPrintStudents(sql);
     }
 
     public void updateStudent(Student student){
@@ -162,58 +133,43 @@ public class StudentDAO {
         String sql = """
                 SELECT * FROM students ORDER BY student_id ASC;
                 """;
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)
-        ){
-            ResultSet resultSet = preparedStatement.executeQuery();
-            boolean found = false;
-            while(resultSet.next()){
-                found = true;
-                int studentId = resultSet.getInt("student_id");
-                String firstName = resultSet.getString("first_name");
-                String lastName = resultSet.getString("last_name");
-                int age = resultSet.getInt("age");
-                String courseName = resultSet.getString("course_name");
-
-                Student student = new Student(studentId,firstName,lastName,age,courseName);
-                System.out.println(student);
-                System.out.println("-------------------------------");
-            }
-
-            if(!found){
-                System.out.println("No Students Found");
-            }
-        }catch (SQLException e){
-            System.out.println(e.getMessage());
-        }
+        queryAndPrintStudents(sql);
     }
 
     public void sortByName(){
         String sql = """
                 SELECT * FROM students ORDER BY first_name ASC;
                 """;
+        queryAndPrintStudents(sql);
+    }
+
+    private Student mapRow(ResultSet resultSet) throws SQLException {
+        int studentId = resultSet.getInt("student_id");
+        String firstName = resultSet.getString("first_name");
+        String lastName = resultSet.getString("last_name");
+        int age = resultSet.getInt("age");
+        String courseName = resultSet.getString("course_name");
+
+        return new Student(studentId, firstName, lastName, age, courseName);
+    }
+
+    private void queryAndPrintStudents(String sql) {
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement preparedStatement = connection.prepareStatement(sql)
-        ){
+        ) {
             ResultSet resultSet = preparedStatement.executeQuery();
             boolean found = false;
-            while(resultSet.next()){
+            while (resultSet.next()) {
                 found = true;
-                int studentId = resultSet.getInt("student_id");
-                String firstName = resultSet.getString("first_name");
-                String lastName = resultSet.getString("last_name");
-                int age = resultSet.getInt("age");
-                String courseName = resultSet.getString("course_name");
-
-                Student student = new Student(studentId,firstName,lastName,age,courseName);
+                Student student = mapRow(resultSet);
                 System.out.println(student);
                 System.out.println("-------------------------------");
             }
 
-            if(!found){
+            if (!found) {
                 System.out.println("No Students Found");
             }
-        }catch (SQLException e){
+        } catch (SQLException e) {
             System.out.println(e.getMessage());
         }
     }
