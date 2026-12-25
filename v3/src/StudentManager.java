@@ -6,29 +6,7 @@ public class StudentManager {
     private final Validation validation = new Validation();
 
     public void addStudent(Student student){
-
-        if(!validation.validateID(student.getStudentID())){
-            System.out.println("Invalid Student ID");
-            return;
-        }
-
-        if(!validation.validateName(student.getFirstName())){
-            System.out.println("Invalid First Name");
-            return;
-        }
-
-        if(!validation.validateName(student.getLastName())){
-            System.out.println("Invalid Last Name");
-            return;
-        }
-
-        if(!validation.validateAge(student.getStudentAge())){
-            System.out.println("Invalid Age");
-            return;
-        }
-
-        if(!validation.validateCourseName(student.getCourseName())){
-            System.out.println("Invalid Course Name");
+        if(!validateStudent(student)){
             return;
         }
 
@@ -44,29 +22,7 @@ public class StudentManager {
     }
 
     public void updateStudent(Student student){
-
-        if(!validation.validateID(student.getStudentID())){
-            System.out.println("Invalid Student ID");
-            return;
-        }
-
-        if(!validation.validateName(student.getFirstName())){
-            System.out.println("Invalid First Name");
-            return;
-        }
-
-        if(!validation.validateName(student.getLastName())){
-            System.out.println("Invalid Last Name");
-            return;
-        }
-
-        if(!validation.validateAge(student.getStudentAge())){
-            System.out.println("Invalid Age");
-            return;
-        }
-
-        if(!validation.validateCourseName(student.getCourseName())){
-            System.out.println("Invalid Course Name");
+        if(!validateStudent(student)){
             return;
         }
 
@@ -87,5 +43,34 @@ public class StudentManager {
 
     public void sortByName(){
         studentDAO.sortByName();
+    }
+
+    private boolean validateStudent(Student student){
+        if(!validation.validateID(student.getStudentID())){
+            System.out.println("Invalid Student ID");
+            return false;
+        }
+
+        if(!validation.validateName(student.getFirstName())){
+            System.out.println("Invalid First Name");
+            return false;
+        }
+
+        if(!validation.validateName(student.getLastName())){
+            System.out.println("Invalid Last Name");
+            return false;
+        }
+
+        if(!validation.validateAge(student.getStudentAge())){
+            System.out.println("Invalid Age");
+            return false;
+        }
+
+        if(!validation.validateCourseName(student.getCourseName())){
+            System.out.println("Invalid Course Name");
+            return false;
+        }
+
+        return true;
     }
 }
