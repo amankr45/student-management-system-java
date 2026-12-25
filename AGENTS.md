@@ -3,7 +3,7 @@
 This repository contains the **Student Management System** across four versions (`v1`–`v4`), with `v4` managed as a Maven module built on Java 21.
 
 - **Java version**: JDK 21 (configured via `maven.compiler.release` in `v4/pom.xml`).
-- **Build tool**: Maven (`mvn`) or the repository root Maven Wrapper (`./mvnw`).
+- **Build tool**: Repository root Maven Wrapper (`./mvnw`, pinned to Apache Maven 3.9.15 in `.mvn/wrapper/maven-wrapper.properties`).
 
 Run the following checks from the repository root before opening or updating a pull request. Every command mirrors `.github/workflows/guardrails.yml` and `.github/workflows/ci.yml`:
 
@@ -18,7 +18,7 @@ pip install pre-commit
 pre-commit install
 ```
 
-Run all hooks manually against the repository at any time:
+Run all hooks manually against the repository at any time (in CI, `.github/workflows/guardrails.yml` runs these hygiene hooks with `SKIP=gitleaks` because `gitleaks` runs in its own step):
 
 ```bash
 pre-commit run --all-files
@@ -53,21 +53,13 @@ Apply Java formatting with Spotless (Google Java Format AOSP 4-space style):
 ./mvnw spotless:apply
 ```
 
-Run full verification (compilation, unit tests, Spotless formatting check, strict Checkstyle, and SpotBugs):
-
-```bash
-mvn -B verify
-```
-
-Or using the Maven Wrapper (matching `.github/workflows/ci.yml`):
+Run full verification with the Maven Wrapper (compilation, unit tests, Spotless formatting check, strict Checkstyle, and SpotBugs; matches `.github/workflows/ci.yml` which executes `./mvnw -B test-compile verify`):
 
 ```bash
 ./mvnw -B verify
 ```
 
-Both commands can also be run with a local `mvn` installation from the repository root or from the `v4/` directory.
-
-### 3. Legacy Java Versions (`v1`, `v2`, `v3`)
+### 5. Legacy Java Versions (`v1`, `v2`, `v3`)
 
 Compile legacy non-Maven source trees into temporary directories with JDK 21 so the working tree stays clean:
 
@@ -84,8 +76,9 @@ out_dir="$(mktemp -d)" && javac --release 21 -d "$out_dir" v3/src/*.java && rm -
 
 ## Project Scope
 
-- The root aggregator `pom.xml` builds the active Maven module in `v4/` (verified in CI by the `maven-v4` job).
-- Directories `v1/`, `v2/`, and `v3/` are legacy non-Maven versions outside `pom.xml` that are verified in CI by the `legacy-javac` matrix job.
+- The root aggregator `pom.xml` defines shared plugin versions in `<pluginManagement>` and builds the active Maven module in `v4/` (verified in CI by the `maven-v4` job in `.github/workflows/ci.yml`).
+- Directories `v1/`, `v2/`, and `v3/` are legacy non-Maven versions outside `pom.xml` that are verified in CI by the `legacy-javac` matrix job in `.github/workflows/ci.yml`.
+- All tracked files across the repository are checked by `.github/workflows/guardrails.yml` (`gitleaks` secret scanning, tracked `*.jar` rejection, and `pre-commit` file hygiene hooks).
 
 ## Database Environment Variables (`v3` and `v4`)
 
@@ -106,8 +99,3 @@ export DB_PASSWORD="your_postgres_password"
 - Do **not** commit `*.jar` archives to Git (ignored via `.gitignore` and blocked by `forbid-jar-files`).
 - `v4` resolves the PostgreSQL JDBC driver automatically via Maven (`v4/pom.xml`).
 - For `v3`, download the PostgreSQL JDBC driver externally into `v3/lib/` as documented in `v3/lib/README.md`.
-
-## Project Scope
-
-- The root aggregator `pom.xml` defines shared plugin versions in `<pluginManagement>` and builds the active Maven module in `v4/`.
-- Directories `v1/`, `v2/`, and `v3/` are legacy non-Maven versions and are outside the Maven build, though they are covered by pre-commit hooks, `gitleaks`, and the tracked-JAR check.
