@@ -111,3 +111,43 @@ export DB_PASSWORD="your_postgres_password"
 
 - The root aggregator `pom.xml` defines shared plugin versions in `<pluginManagement>` and builds the active Maven module in `v4/`.
 - Directories `v1/`, `v2/`, and `v3/` are legacy non-Maven versions and are outside the Maven build, though they are covered by pre-commit hooks, `gitleaks`, and the tracked-JAR check.
+
+## GitHub Rulesets & Branch Protection
+
+Repository branch protection is version-controlled in `.github/rulesets/protect-main.json` and synchronized to GitHub via `.github/scripts/sync-rulesets.sh` (requires `jq` and `gh` authenticated with repository Administration permissions).
+
+### Required Status Checks on `main`
+
+`.github/rulesets/protect-main.json` targets `~DEFAULT_BRANCH` (`main`), enforces pull request reviews, blocks branch deletion and force pushes, enables `strict_required_status_checks_policy`, and requires these exact GitHub Actions check-runs from `.github/workflows/ci.yml` and `.github/workflows/guardrails.yml`:
+
+- `Maven v4`
+- `Legacy javac (v1)`
+- `Legacy javac (v2)`
+- `Legacy javac (v3)`
+- `Secret Scan and Binary Check`
+- `Maven Verify (Spotless, Checkstyle, SpotBugs, Tests)`
+
+### Ruleset Validation, Drift Audit, and Apply Commands
+
+- **Validate manifests offline**:
+  ```bash
+  .github/scripts/sync-rulesets.sh --validate-local
+  ```
+- **Audit live GitHub Rulesets for drift** (exits non-zero if any discrepancy is found):
+  ```bash
+  .github/scripts/sync-rulesets.sh --check
+  ```
+- **Apply or update GitHub Rulesets idempotently**:
+  ```bash
+  .github/scripts/sync-rulesets.sh --apply
+  ```
+- **Verify active rulesets via GitHub API**:
+  ```bash
+  gh api repos/amankr45/student-management-system-java/rulesets
+  gh api repos/amankr45/student-management-system-java/rules/branches/main
+  ```
+
+### Local CI Parity & Pending Workflow Coordination
+
+- Run the local CI parity commands in [Local Setup & Guardrails](#local-setup--guardrails) (`./mvnw -B verify`, `javac --release 21` for `v1`–`v3`, `gitleaks protect --staged --verbose --redact`, and `test -z "$(git ls-files '*.jar')"`) before pushing so every required status check passes.
+- **Open PR #11 coordination**: When PR #11 merges and replaces `Maven Verify (Spotless, Checkstyle, SpotBugs, Tests)` with `Pre-commit File Hygiene`, update `.github/rulesets/protect-main.json` in the same change set (or immediately upon merge) to replace that context with `Pre-commit File Hygiene` and re-run `.github/scripts/sync-rulesets.sh --apply`.
